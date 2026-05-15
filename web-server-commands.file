@@ -1,0 +1,56 @@
+# =========================================
+# COMMANDS TO RUN IN THE WEB SERVER
+# =========================================
+
+# =========================================
+# COPY WEB-TIER CODE FROM S3
+# =========================================
+#!/bin/bash
+sudo -su ec2-user
+cd /home/ec2-user
+
+# !!! IMP !!!
+# MODIFY BELOW CODE WITH YOUR S3 BUCKET NAME
+sudo aws s3 cp s3://<YOUR-S3-BUCKET-NAME>/application-code/web-tier web-tier --recursive
+ For ex. sudo aws s3 cp s3://java-aws-3-tier-infra-project-s3-bucket/aws-java-project/application-code/frontend web-tier --recursive
+
+sudo chown -R ec2-user:ec2-user /home/ec2-user
+sudo chmod -R 755 /home/ec2-user
+
+
+# =========================================
+# INSTALLING NGINX (WEBSERVER)
+# =========================================
+
+sudo yum install nginx -y
+cd /home/ec2-user/web-tier
+
+sudo cp index.html /usr/share/nginx/html - server frotend
+
+sudo chown -R ec2-user:ec2-user /usr/share/nginx    --> /usr/share/nginx -> Amazon Linux and /var/www/html for Ubuntu
+
+sudo nano /etc/nginx/sites-available/default - reverse proxy
+
+cat /etc/nginx/nginx.conf and add below in the nginx.conf file.
+#health check
+        location / {
+                index index.html;
+        }
+
+        location /health {
+                default_type text/html;
+                return 200 "<!DOCTYPE html><p>Web Tier Health Check</p>\n";
+        }
+
+        location /api/{
+                proxy_pass http://internal-2-internal-load-balancer-1418036975.us-east-1.elb.amazonaws.com:80/;
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto $scheme;
+        }
+
+curl http://<internal-LB-DNS>:80/health -> access app tier ec2 server from web tier ec2 server throug Internal Load Balancer
+
+
+

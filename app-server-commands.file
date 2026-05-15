@@ -1,0 +1,44 @@
+# =========================================
+# COMMANDS TO RUN IN THE APPLICATION SERVER
+# =========================================
+
+# ======================================
+# INSTALLING MYSQL IN AMAZON LINUX 2023
+# ======================================
+# (REF: https://dev.to/aws-builders/installing-mysql-on-amazon-linux-2023-1512)
+
+#!/bin/bash
+sudo -su ec2-user
+sudo wget https://dev.mysql.com/get/mysql80-community-release-el9-1.noarch.rpm
+sudo dnf install mysql80-community-release-el9-1.noarch.rpm -y
+sudo rpm --import https://repo.mysql.com/RPM-GPG-KEY-mysql-2023
+sudo dnf install mysql-community-client -y
+mysql --version
+
+# TO TEST CONNECTION BETWEEN APP-SERVER & DATABASE SERVER
+mysql -h <RDS-Endpoint> -u <username> -p <Hit Enter & provide your password>
+
+#===============================
+# COPYING CONTENT FROM S3 BUCKET
+#===============================
+cd /home/ec2-user
+
+# !!! IMP !!!
+# MODIFY BELOW CODE WITH YOUR S3 BUCKET NAME
+sudo aws s3 cp s3://<YOUR-S3-BUCKET-NAME>/application-code/backend app-tier --recursive
+    For ex. sudo aws s3 cp s3://java-aws-3-tier-infra-project-s3-bucket/aws-java-project/application-code/backend app-tier --recursive
+cd app-tier
+sudo chown -R ec2-user:ec2-user /home/ec2-user/app-tier
+sudo chmod -R 755 /home/ec2-user/app-tier
+
+
+sudo yum update -y
+sudo yum install java-17-amazon-corretto maven -y
+
+cd /home/ec2-user/app-tier
+
+mvn clean package
+java -jar target/aws-3tier-app-1.0.jar
+nohup java -jar target/aws-3tier-app-1.0.jar > app.log 2>&1 & -> to run the cmd in the background and kill -9 <PID> to stop the it.
+
+

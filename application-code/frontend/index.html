@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AWS 3-Tier Project</title>
+<style>
+body { font-family: Arial; background: #0f172a; color: white; text-align:center; }
+h1 { color:#38bdf8; }
+.card { background:#1e293b; padding:20px; margin:20px; border-radius:10px; }
+button { padding:10px 20px; margin:10px; }
+</style>
+</head>
+<body>
+
+<h1>🚀 AWS 3-Tier Architecture Demo</h1>
+<p>Web Tier → App Tier → DB Tier</p>
+
+<div class="card">
+<h2>User Service</h2>
+<button onclick="load('/users')">Load Users</button>
+</div>
+
+<div class="card">
+<h2>Product Service</h2>
+<button onclick="load('/products')">Load Products</button>
+</div>
+
+<div class="card">
+<h2>Order Service</h2>
+<button onclick="load('/orders')">Load Orders</button>
+</div>
+
+<pre id="output"></pre>
+
+<script>
+const BASE="http://<APP-IP>:8080";
+
+function load(path){
+ fetch(BASE+path)
+ .then(r=>r.json())
+ .then(d=>document.getElementById("output").innerText=JSON.stringify(d,null,2));
+}
+</script>
+
+</body>
+</html>
